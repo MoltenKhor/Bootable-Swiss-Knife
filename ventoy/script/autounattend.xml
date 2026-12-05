@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+##############################################################################
+#
+#   Windows 11 with Ventoy: local account, no Microsoft login, debloat
+#
+##############################################################################
+
+HOW IT WORKS
+  At boot, Ventoy asks you two questions:
+    USERNAME   the name of your local account (no spaces)
+    GAMING     "yes" keeps Xbox / Game Bar / Store, "no" removes them
+  Then Windows asks for language and keyboard, a product key (or "I don't
+  have a product key") and the edition (Home / Pro). You pick the disk.
+  Everything else is automatic.
+
+  Don't want the questions at boot? Replace the two variables (the ones
+  wrapped in double dollar signs, below and in the account section) with a
+  fixed value, for example  GAMING = no
+
+HOW TO CUSTOMIZE
+  In the lists below:
+    [x]  = remove / apply
+    [ ]  = leave alone
+  Only change the character between the square brackets.
+
+========================= CONFIGURATION START ===============================
+
+GAMING = $$GAMING$$
+
+TIMEZONE = W. Europe Standard Time
+    (Central Europe. Full list: run "tzutil /l" on a Windows PC)
+
+[APPS]
+  Preinstalled apps. Once removed, they can be reinstalled from the
+  Microsoft Store (if you keep it) or with winget.
+
+[x] Microsoft.BingNews                       News: MSN feed with ads
+[x] Microsoft.BingWeather                    MSN Weather, with ads
+[x] Microsoft.BingSearch                     Bing search built into the system
+[x] Microsoft.Copilot                        Copilot app (AI assistant)
+[x] MSTeams                                  Microsoft Teams (consumer version)
+[x] Microsoft.OutlookForWindows              "New" Outlook (replaces Mail)
+[x] Clipchamp.Clipchamp                      Microsoft's online video editor
+[x] Microsoft.MicrosoftSolitaireCollection   Solitaire, with ads
+[x] Microsoft.People                         People / Contacts
+[x] Microsoft.WindowsFeedbackHub             Feedback Hub (reports to Microsoft)
+[x] Microsoft.GetHelp                        "Get Help"
+[x] Microsoft.Getstarted                     "Tips" / Windows tour
+[x] Microsoft.Todos                          Microsoft To Do (task lists)
+[x] MicrosoftCorporationII.MicrosoftFamily   Family Safety (parental controls)
+[x] Microsoft.Windows.DevHome                Dev Home (developer dashboard)
+[x] MicrosoftCorporationII.QuickAssist       Quick Assist (remote control)
+[x] Microsoft.PowerAutomateDesktop           Power Automate (automation)
+[x] Microsoft.MicrosoftOfficeHub             "Microsoft 365" app (Office launcher)
+[x] Microsoft.549981C3F5F10                  Cortana
+[x] Microsoft.ZuneMusic                      Media Player (formerly Groove)
+[x] Microsoft.ZuneVideo                      Movies and TV
+[x] Microsoft.YourPhone                      Phone Link
+[x] Microsoft.WindowsMaps                    Maps
+[x] Microsoft.WindowsAlarms                  Alarms and Clock
+[x] Microsoft.WindowsSoundRecorder           Sound Recorder
+[x] Microsoft.Wallet                         Microsoft Wallet
+[ ] Microsoft.MicrosoftStickyNotes           Sticky Notes
+[ ] Microsoft.WindowsCamera                  Camera
+[ ] Microsoft.Windows.Photos                 Photos (image viewer)
+[ ] Microsoft.WindowsCalculator              Calculator
+[ ] Microsoft.Paint                          Paint
+[ ] Microsoft.ScreenSketch                   Snipping Tool (screenshots)
+[ ] Microsoft.WindowsNotepad                 Notepad
+[ ] Microsoft.WindowsTerminal                Terminal
+
+[GAMING_APPS]
+  Removed ONLY if GAMING = no. With GAMING = yes they all stay.
+
+[x] Microsoft.GamingApp                      Xbox app (Game Pass, game library)
+[x] Microsoft.XboxGamingOverlay              Xbox Game Bar (Win+G overlay, FPS, recording)
+[x] Microsoft.XboxGameOverlay                Game Bar component
+[x] Microsoft.XboxSpeechToTextOverlay        Voice transcription in Game Bar
+[x] Microsoft.XboxIdentityProvider           Xbox sign in inside games (many Microsoft games need it)
+[x] Microsoft.Xbox.TCUI                      Xbox social UI inside games
+[x] Microsoft.Edge.GameAssist                Edge overlay inside games
+[x] Microsoft.WindowsStore                   Microsoft Store (reinstall with "wsreset -i")
+
+[TWEAKS]
+[x] NO_ADS               Auto installed "suggested" apps, tips and ads in the
+                         Start menu, advertising ID
+[x] NO_COPILOT           Turn off Copilot
+[x] NO_RECALL            Turn off Recall (continuous screenshots analyzed by AI)
+[x] NO_WIDGETS           Turn off Widgets (weather / news on the taskbar)
+[x] NO_ONEDRIVE          OneDrive is not installed and does not start
+[x] NO_BING_START        No Bing web results in Start menu search
+[x] NO_TELEMETRY         Telemetry at the minimum allowed by the edition
+[x] NO_APP_REINSTALL     Stop Windows from reinstalling Outlook and Dev Home
+[x] NO_EDGE_WELCOME      Skip Edge first run experience
+
+========================= CONFIGURATION END =================================
+
+Nothing below this line needs to be changed.
+-->
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+
+  <!-- ===== PASS 1: installer. Language, keyboard, key and edition are asked by Windows. ===== -->
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <UserData>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+      <!-- Bypass TPM / Secure Boot / CPU / RAM checks: on compatible PCs this changes nothing -->
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassSecureBootCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>3</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassRAMCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>4</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassCPUCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>5</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassStorageCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+
+  <!-- ===== PASS 2: system configuration. Runs the script at the end of this file, which reads the CONFIGURATION block. ===== -->
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE" /v BypassNRO /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>powershell.exe -NoP -EP Bypass -C "$x=gc (ls C:\Windows\Panther -Filter unattend.xml -r)[0].FullName -Raw -Encoding UTF8;iex([regex]::Match($x,'(?s)DEBLOAT SCRIPT S[T]ART(.*?)DEBLOAT SCRIPT E[N]D').Groups[1].Value)"</Path>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+
+  <!-- ===== PASS 3: first boot. Local account, no Microsoft account screens. ===== -->
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <ProtectYourPC>3</ProtectYourPC>
+      </OOBE>
+      <UserAccounts>
+        <LocalAccounts>
+          <LocalAccount wcm:action="add">
+            <Name>$$USERNAME$$</Name>
+            <Group>Administrators</Group>
+            <!-- Empty password: set one in Settings > Accounts > Sign-in options -->
+            <Password>
+              <Value></Value>
+              <PlainText>true</PlainText>
+            </Password>
+          </LocalAccount>
+        </LocalAccounts>
+      </UserAccounts>
+    </component>
+  </settings>
+</unattend>
+<!--
+##############################################################################
+#  DEBLOAT SCRIPT START
+#  Reads the CONFIGURATION block at the top of this file and applies it.
+#  Log: C:\Windows\Setup\Scripts\debloat.log
+##############################################################################
+
+$log = 'C:\Windows\Setup\Scripts\debloat.log'
+New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null
+Start-Transcript -Path $log -Append | Out-Null
+
+# CONFIGURATION block
+$cfg = [regex]::Match($x, '(?s)CONFIGURATION S[T]ART(.*?)CONFIGURATION E[N]D').Groups[1].Value
+
+$gaming = ([regex]::Match($cfg, '(?m)^\s*GAMING\s*=\s*(\S*)').Groups[1].Value) -match '^(y|t|1)'
+$tz     =  [regex]::Match($cfg, '(?m)^\s*TIMEZONE\s*=\s*(.+?)\s*$').Groups[1].Value
+Write-Output "GAMING = $gaming"
+Write-Output "TIMEZONE = $tz"
+
+$section = ''
+$apps = @(); $gamingApps = @(); $tweaks = @()
+foreach ($line in ($cfg -split "`r?`n")) {
+    if ($line -match '^\s*\[(APPS|GAMING_APPS|TWEAKS)\]') { $section = $Matches[1]; continue }
+    if ($line -match '^\s*\[[xX]\]\s+(\S+)') {
+        switch ($section) {
+            'APPS'        { $apps       += $Matches[1] }
+            'GAMING_APPS' { $gamingApps += $Matches[1] }
+            'TWEAKS'      { $tweaks     += $Matches[1] }
+        }
+    }
+}
+if (-not $gaming) { $apps += $gamingApps }
+
+# Timezone
+if ($tz) { tzutil.exe /s "$tz" }
+
+# Apps
+$prov = Get-AppxProvisionedPackage -Online
+foreach ($a in $apps) {
+    $prov | Where-Object DisplayName -eq $a | ForEach-Object {
+        Write-Output "Removing app: $a"
+        Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName | Out-Null
+    }
+}
+
+# Registry
+function Set-Reg($path, $name, $value, $type = 'DWord') {
+    if (-not (Test-Path $path)) { New-Item -Path $path -Force | Out-Null }
+    New-ItemProperty -Path $path -Name $name -Value $value -PropertyType $type -Force | Out-Null
+}
+$P = 'HKLM:\SOFTWARE\Policies\Microsoft'
+reg.exe load 'HKU\mount' 'C:\Users\Default\NTUSER.DAT' | Out-Null
+$U = 'Registry::HKEY_USERS\mount'
+
+foreach ($t in $tweaks) {
+    Write-Output "Applying: $t"
+    switch ($t) {
+        'NO_ADS' {
+            Set-Reg "$P\Windows\CloudContent" 'DisableWindowsConsumerFeatures' 1
+            Set-Reg "$P\Windows\AdvertisingInfo" 'DisabledByGroupPolicy' 1
+            $cdm = "$U\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+            foreach ($v in 'ContentDeliveryAllowed','OemPreInstalledAppsEnabled','PreInstalledAppsEnabled','SilentInstalledAppsEnabled','SystemPaneSuggestionsEnabled','SubscribedContentEnabled','SoftLandingEnabled') {
+                Set-Reg $cdm $v 0
+            }
+            Set-Reg "$U\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" 'Start_IrisRecommendations' 0
+        }
+        'NO_COPILOT'       { Set-Reg "$P\Windows\WindowsCopilot" 'TurnOffWindowsCopilot' 1 }
+        'NO_RECALL'        { Set-Reg "$P\Windows\WindowsAI" 'DisableAIDataAnalysis' 1 }
+        'NO_WIDGETS'       { Set-Reg "$P\Dsh" 'AllowNewsAndInterests' 0 }
+        'NO_ONEDRIVE' {
+            Set-Reg "$P\Windows\OneDrive" 'DisableFileSyncNGSC' 1
+            Remove-ItemProperty -Path "$U\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'OneDriveSetup' -ErrorAction SilentlyContinue
+        }
+        'NO_BING_START'    { Set-Reg "$U\Software\Policies\Microsoft\Windows\Explorer" 'DisableSearchBoxSuggestions' 1 }
+        'NO_TELEMETRY'     { Set-Reg "$P\Windows\DataCollection" 'AllowTelemetry' 0 }
+        'NO_APP_REINSTALL' {
+            foreach ($k in 'OutlookUpdate','DevHomeUpdate') {
+                Remove-Item "HKLM:\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\$k" -Force -ErrorAction SilentlyContinue
+            }
+        }
+        'NO_EDGE_WELCOME'  { Set-Reg "$P\Edge" 'HideFirstRunExperience' 1 }
+    }
+}
+
+# Without Game Bar: turn off Game DVR and neutralize the ms-gamingoverlay / ms-gamebar
+# links, otherwise launching a game shows a "you'll need a new app to open this link" popup.
+if (-not $gaming) {
+    Write-Output 'GAMING = no: turning off Game DVR and Game Bar links'
+    Set-Reg "$P\Windows\GameDVR" 'AllowGameDVR' 0
+    Set-Reg "$U\System\GameConfigStore" 'GameDVR_Enabled' 0
+    Set-Reg "$U\Software\Microsoft\Windows\CurrentVersion\GameDVR" 'AppCaptureEnabled' 0
+    foreach ($proto in 'ms-gamingoverlay','ms-gamebar') {
+        $k = "HKLM:\SOFTWARE\Classes\$proto"
+        New-Item -Path $k -Value "URL:$proto" -Force | Out-Null
+        Set-Reg $k 'URL Protocol' '' 'String'
+        Set-Reg $k 'NoOpenWith' '' 'String'
+        New-Item -Path "$k\shell\open\command" -Value 'C:\Windows\System32\systray.exe' -Force | Out-Null
+    }
+}
+
+[GC]::Collect(); Start-Sleep -Seconds 2
+reg.exe unload 'HKU\mount' | Out-Null
+Write-Output 'Done.'
+Stop-Transcript | Out-Null
+
+#  DEBLOAT SCRIPT END
+##############################################################################
+-->
